@@ -5,7 +5,7 @@ import streamlit as st
 # 1. Configuração da página
 st.set_page_config(page_title="Dashboard | Operações", layout="wide")
 
-# 2. Paleta corporativa exata do seu Excel (Fundo claro + Cartões em Azul Marinho/Petróleo/Cinza)
+# 2. Paleta corporativa exata do seu Excel
 st.markdown(
     """
     <style>
@@ -55,10 +55,10 @@ dados = {
 }
 df = pd.DataFrame(dados)
 
-# 4. Faixa de Título (mesmo azul claro do topo do Excel)
+# 4. Faixa de Título
 st.markdown('<div class="banner-titulo">DASHBOARD | OPERAÇÕES</div>', unsafe_allow_html=True)
 
-# 5. Cartões de Indicadores (mesmas 4 cores do Excel: Marinho, Azul Médio, Cinza Azul e Cinza)
+# 5. Cartões de Indicadores
 c1, c2, c3, c4 = st.columns(4)
 
 with c1:
@@ -108,7 +108,7 @@ with c4:
 st.write("")
 st.divider()
 
-# 6. Gráficos Lado a Lado (paleta Azul Royal e Cinza do Excel)
+# 6. Gráficos Lado a Lado
 col_esq, col_dir = st.columns(list((1.35, 1)))
 
 with col_esq:
@@ -163,6 +163,19 @@ with col_dir:
 
 st.divider()
 
-# 7. Tabela Detalhada
+# 7. Tabela Detalhada (Formatada em Real Brasileiro)
 st.subheader("DETALHAMENTO POR PRODUTO")
-st.dataframe(df, use_container_width=True, hide_index=True)
+
+df_tabela = df.copy()
+for col in list(("Operações 2026 (R$)", "Operações 2027 (R$)")):
+    df_tabela[col] = df_tabela[col].apply(
+        lambda x: f"R$ {x:,.2f}".replace(",", "X")
+        .replace(".", ",")
+        .replace("X", ".")
+    )
+
+df_tabela["Participação 2027 (%)"] = df_tabela["Participação 2027 (%)"].apply(
+    lambda x: f"{x}%"
+)
+
+st.dataframe(df_tabela, use_container_width=True, hide_index=True)
