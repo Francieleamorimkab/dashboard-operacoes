@@ -5,7 +5,7 @@ import streamlit as st
 # 1. Configuração da página
 st.set_page_config(page_title="Dashboard | Operações", layout="wide")
 
-# 2. Paleta corporativa exata do seu Excel (com altura fixa igual para os 4 cartões)
+# 2. Paleta corporativa exata do seu Excel
 st.markdown(
     """
     <style>
@@ -58,26 +58,30 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# 3. Base de Dados e Cálculo Automático da Comissão (6%)
+# 3. Base de Dados Exata (Extraída da sua tabela)
 taxa_comissao = 0.06
 
 dados = {
-    "Produto": list(("CDC LOJISTA", "EP BALCÃO", "SAQUE CCK", "PARC. CARTÃO")),
-    "Operações 2026 (R$)": list((137717376.01, 110173900.81, 13771737.60, 13771737.60)),
-    "Operações 2027 (R$)": list((148734766.09, 118987812.87, 14873476.61, 14873476.61)),
-    "Participação 2027 (%)": list((50, 40, 5, 5)),
+    "Produto": list(("EP BALCÃO", "SAQUE CCK (40000 E 45000)", "CDC LOJISTA", "PARC. CARTÃO")),
+    "Operações 2026 (R$)": list((111239368.87, 14679901.16, 136033409.82, 13482072.17)),
+    "Operações 2027 (R$)": list((120138518.38, 15854293.25, 146916082.61, 14560637.94)),
 }
 df = pd.DataFrame(dados)
+
+# Calcula a Participação (%) exata de 2027 automaticamente
+tot_2026 = df["Operações 2026 (R$)"].sum()
+tot_2027 = df["Operações 2027 (R$)"].sum()
+df["Participação 2027 (%)"] = (df["Operações 2027 (R$)"] / tot_2027) * 100
+
+# Ordena do maior para o menor volume (CDC Lojista primeiro)
+df = df.sort_values(by="Operações 2027 (R$)", ascending=False).reset_index(drop=True)
 
 # Função para formatar em Real Brasileiro
 def formata_real(valor):
     return f"R$ {valor:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
 
-# Totais calculados automaticamente
-tot_2026 = df["Operações 2026 (R$)"].sum()
-tot_2027 = df["Operações 2027 (R$)"].sum()
+# Totais e Comissões (6%)
 cresc_abs = tot_2027 - tot_2026
-
 com_2026 = tot_2026 * taxa_comissao
 com_2027 = tot_2027 * taxa_comissao
 cresc_com = com_2027 - com_2026
@@ -85,7 +89,7 @@ cresc_com = com_2027 - com_2026
 # 4. Faixa de Título
 st.markdown('<div class="banner-titulo">DASHBOARD | OPERAÇÕES</div>', unsafe_allow_html=True)
 
-# 5. Cartões de Indicadores com Comissão (6%) em destaque
+# 5. Cartões de Indicadores
 c1, c2, c3, c4 = st.columns(4)
 
 with c1:
@@ -201,7 +205,7 @@ with col_dir:
 
 st.divider()
 
-# 7. Tabela Detalhada (Sem colunas de comissão, formatada em Real)
+# 7. Tabela Detalhada (Formatada em Real Brasileiro)
 st.subheader("DETALHAMENTO POR PRODUTO")
 
 df_tabela = df.copy()
@@ -209,7 +213,5 @@ for col in list(("Operações 2026 (R$)", "Operações 2027 (R$)")):
     df_tabela[col] = df_tabela[col].apply(formata_real)
 
 df_tabela["Participação 2027 (%)"] = df_tabela["Participação 2027 (%)"].apply(
-    lambda x: f"{x}%"
+    lambda x: f"{x:.2f}%".replace(".", ",")
 )
-
-st.dataframe(df_tabela, use_container_width=True, hide_index=True)
