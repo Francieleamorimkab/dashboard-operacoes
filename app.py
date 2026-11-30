@@ -58,14 +58,14 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# 3. Base de Dados Exata
+# 3. Base de Dados Exata (Mesma ordem e percentuais arredondados do seu Excel)
 taxa_comissao = 0.06
 
 dados = {
-    "Produto": list(("CDC LOJISTA", "EP BALCÃO", "SAQUE", "CARTÃO")),
-    "Operações 2026 (R$)": list((136033409.82, 111239368.87, 14679901.16, 13482072.17)),
-    "Operações 2027 (R$)": list((146916082.61, 120138518.38, 15854293.25, 14560637.94)),
-    "Participação 2027 (%)": list((49, 41, 5, 5)),
+    "Produto": list(("EP BALCÃO", "SAQUE", "CDC LOJISTA", "CARTÃO")),
+    "Operações 2026 (R$)": list((111239368.87, 14679901.16, 136033409.82, 13482072.17)),
+    "Operações 2027 (R$)": list((120138518.38, 15854293.25, 146916082.61, 14560637.94)),
+    "Participação 2027 (%)": list((40, 5, 50, 5)),
 }
 df = pd.DataFrame(dados)
 
@@ -188,9 +188,10 @@ with col_dir:
         values="Participação 2027 (%)",
         names="Produto",
         hole=0.42,
-        color_discrete_sequence=list(("#4e84c4", "#3b66bc", "#1b365d", "#627d98")),
+        color_discrete_sequence=list(("#3b66bc", "#627d98", "#4e84c4", "#1b365d")),
     )
     fig_pie.update_traces(
+        sort=False,
         textinfo="percent+label",
         textposition="inside",
         insidetextorientation="horizontal",
