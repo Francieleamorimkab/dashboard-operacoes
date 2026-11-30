@@ -5,10 +5,10 @@ import streamlit as st
 st.set_page_config(page_title="Dashboard | Operações", layout="wide")
 
 dados = {
-    "Produto": ["CDC Lojista", "EP Balcão", "Saque CCK", "Parc. Cartão"],
-    "Operacoes_2026": [137717376.01, 110173900.81, 13771737.60, 13771737.60],
-    "Operacoes_2027": [148734766.09, 118987812.87, 14873476.61, 14873476.61],
-    "Participacao_2027":,
+    "Produto": list(("CDC Lojista", "EP Balcão", "Saque CCK", "Parc. Cartão")),
+    "Operacoes_2026": list((137717376.01, 110173900.81, 13771737.60, 13771737.60)),
+    "Operacoes_2027": list((148734766.09, 118987812.87, 14873476.61, 14873476.61)),
+    "Participacao_2027": list((50, 40, 5, 5)),
 }
 df = pd.DataFrame(dados)
 
@@ -23,13 +23,13 @@ c4.metric("CRESCIMENTO (%)", "8,00%", "Linear em todos os produtos")
 
 st.divider()
 
-col_esq, col_dir = st.columns([1.4, 1])
+col_esq, col_dir = st.columns(list((1.4, 1)))
 
 with col_esq:
     st.subheader("Comparativo de Operações: 2026 vs 2027")
     df_melted = df.melt(
         id_vars="Produto",
-        value_vars=["Operacoes_2026", "Operacoes_2027"],
+        value_vars=list(("Operacoes_2026", "Operacoes_2027")),
         var_name="Ano",
         value_name="Valor",
     )
@@ -62,7 +62,7 @@ with col_dir:
         values="Participacao_2027",
         names="Produto",
         hole=0.55,
-        color_discrete_sequence=["#00cc96", "#3182ce", "#805ad5", "#dd6b20"],
+        color_discrete_sequence=list(("#00cc96", "#3182ce", "#805ad5", "#dd6b20")),
     )
     fig_pie.update_traces(textinfo="percent+label")
     fig_pie.update_layout(
