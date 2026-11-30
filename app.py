@@ -58,14 +58,14 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# 3. Base de Dados Exata (Nomes simplificados: SAQUE e CARTÃO)
+# 3. Base de Dados Exata
 taxa_comissao = 0.06
 
 dados = {
     "Produto": list(("CDC LOJISTA", "EP BALCÃO", "SAQUE", "CARTÃO")),
     "Operações 2026 (R$)": list((136033409.82, 111239368.87, 14679901.16, 13482072.17)),
     "Operações 2027 (R$)": list((146916082.61, 120138518.38, 15854293.25, 14560637.94)),
-    "Participação 2027 (%)": list((49, 41, 5, 5)),  # Fechando 100% exatos (49 + 41 + 5 + 5)
+    "Participação 2027 (%)": list((49, 41, 5, 5)),
 }
 df = pd.DataFrame(dados)
 
@@ -188,13 +188,14 @@ with col_dir:
         values="Participação 2027 (%)",
         names="Produto",
         hole=0.42,
-        color_discrete_sequence=list(("#4e84c4", "#3b66bc", "#1b365d", "#9eb0c2")),
+        color_discrete_sequence=list(("#4e84c4", "#3b66bc", "#1b365d", "#627d98")),
     )
     fig_pie.update_traces(
         textinfo="percent+label",
         textposition="inside",
         insidetextorientation="horizontal",
         texttemplate="%{label}<br><b>%{percent:.0%}</b>",
+        textfont=dict(color="#ffffff"),
     )
     fig_pie.update_layout(
         paper_bgcolor="#ffffff",
