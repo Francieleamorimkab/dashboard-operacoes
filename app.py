@@ -127,7 +127,6 @@ with c4:
         <div class="kpi-card" style="background-color: #9aa5b1;">
             <div class="kpi-label">CRESCIMENTO (%)</div>
             <div class="kpi-value">8,00%</div>
-            <div class="kpi-sub">Repasse Correspondente: <b>6,00%</b></div>
         </div>
     """,
         unsafe_allow_html=True,
