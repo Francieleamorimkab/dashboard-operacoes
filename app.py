@@ -5,7 +5,7 @@ import streamlit as st
 # 1. Configuração da página
 st.set_page_config(page_title="Dashboard | Operações", layout="wide")
 
-# 2. Paleta corporativa exata do seu Excel
+# 2. Paleta corporativa exata do seu Excel (com altura fixa igual para os 4 cartões)
 st.markdown(
     """
     <style>
@@ -29,19 +29,22 @@ st.markdown(
         border-radius: 6px;
         color: #ffffff;
         box-shadow: 0 2px 4px rgba(0,0,0,0.08);
-        min-height: 118px;
+        height: 142px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
     }
     .kpi-label {
         font-size: 12px;
         font-weight: 700;
         text-transform: uppercase;
         opacity: 0.9;
-        margin-bottom: 6px;
+        margin-bottom: 4px;
     }
     .kpi-value {
         font-size: 21px;
         font-weight: 700;
-        margin-bottom: 8px;
+        margin-bottom: 6px;
     }
     .kpi-sub {
         font-size: 13px;
@@ -89,8 +92,10 @@ with c1:
     st.markdown(
         f"""
         <div class="kpi-card" style="background-color: #1b365d;">
-            <div class="kpi-label">OPERAÇÕES 2026 (PRODUÇÃO)</div>
-            <div class="kpi-value">{formata_real(tot_2026)}</div>
+            <div>
+                <div class="kpi-label">OPERAÇÕES 2026 (PRODUÇÃO)</div>
+                <div class="kpi-value">{formata_real(tot_2026)}</div>
+            </div>
             <div class="kpi-sub">Comissão (6%): <b>{formata_real(com_2026)}</b></div>
         </div>
     """,
@@ -101,8 +106,10 @@ with c2:
     st.markdown(
         f"""
         <div class="kpi-card" style="background-color: #2c6e91;">
-            <div class="kpi-label">OPERAÇÕES 2027 (PRODUÇÃO)</div>
-            <div class="kpi-value">{formata_real(tot_2027)}</div>
+            <div>
+                <div class="kpi-label">OPERAÇÕES 2027 (PRODUÇÃO)</div>
+                <div class="kpi-value">{formata_real(tot_2027)}</div>
+            </div>
             <div class="kpi-sub">Comissão (6%): <b>{formata_real(com_2027)}</b></div>
         </div>
     """,
@@ -113,8 +120,10 @@ with c3:
     st.markdown(
         f"""
         <div class="kpi-card" style="background-color: #627d98;">
-            <div class="kpi-label">CRESCIMENTO (R$)</div>
-            <div class="kpi-value">{formata_real(cresc_abs)}</div>
+            <div>
+                <div class="kpi-label">CRESCIMENTO (R$)</div>
+                <div class="kpi-value">{formata_real(cresc_abs)}</div>
+            </div>
             <div class="kpi-sub">Var. Comissão: <b>+{formata_real(cresc_com)}</b></div>
         </div>
     """,
@@ -125,8 +134,10 @@ with c4:
     st.markdown(
         """
         <div class="kpi-card" style="background-color: #9aa5b1;">
-            <div class="kpi-label">CRESCIMENTO (%)</div>
-            <div class="kpi-value">8,00%</div>
+            <div>
+                <div class="kpi-label">CRESCIMENTO (%)</div>
+                <div class="kpi-value">8,00%</div>
+            </div>
         </div>
     """,
         unsafe_allow_html=True,
