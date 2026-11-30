@@ -58,11 +58,11 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# 3. Base de Dados Exata (Extraída da sua tabela)
+# 3. Base de Dados Exata (Nome ajustado para SAQUE)
 taxa_comissao = 0.06
 
 dados = {
-    "Produto": list(("EP BALCÃO", "SAQUE CCK (40000 E 45000)", "CDC LOJISTA", "PARC. CARTÃO")),
+    "Produto": list(("EP BALCÃO", "SAQUE", "CDC LOJISTA", "PARC. CARTÃO")),
     "Operações 2026 (R$)": list((111239368.87, 14679901.16, 136033409.82, 13482072.17)),
     "Operações 2027 (R$)": list((120138518.38, 15854293.25, 146916082.61, 14560637.94)),
 }
@@ -191,14 +191,21 @@ with col_dir:
         df,
         values="Participação 2027 (%)",
         names="Produto",
-        hole=0.45,
+        hole=0.42,
         color_discrete_sequence=list(("#4e84c4", "#3b66bc", "#1b365d", "#9eb0c2")),
     )
-    fig_pie.update_traces(textinfo="percent+label")
+    fig_pie.update_traces(
+        textinfo="percent+label",
+        textposition="inside",
+        insidetextorientation="horizontal",
+        texttemplate="%{label}<br><b>%{percent:.0%}</b>",
+    )
     fig_pie.update_layout(
         paper_bgcolor="#ffffff",
         font_color="#1e293b",
         showlegend=False,
+        uniformtext_minsize=10,
+        uniformtext_mode="show",
         margin=dict(t=20, b=20, l=20, r=20),
     )
     st.plotly_chart(fig_pie, use_container_width=True)
@@ -213,7 +220,7 @@ for col in list(("Operações 2026 (R$)", "Operações 2027 (R$)")):
     df_tabela[col] = df_tabela[col].apply(formata_real)
 
 df_tabela["Participação 2027 (%)"] = df_tabela["Participação 2027 (%)"].apply(
-    lambda x: f"{x:.2f}%".replace(".", ",")
+    lambda x: f"{x:.0f}%"
 )
 
 st.dataframe(df_tabela, use_container_width=True, hide_index=True)
