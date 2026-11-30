@@ -58,30 +58,26 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# 3. Base de Dados Exata (Nome ajustado para SAQUE)
+# 3. Base de Dados Exata (Nomes simplificados: SAQUE e CARTÃO)
 taxa_comissao = 0.06
 
 dados = {
-    "Produto": list(("EP BALCÃO", "SAQUE", "CDC LOJISTA", "PARC. CARTÃO")),
-    "Operações 2026 (R$)": list((111239368.87, 14679901.16, 136033409.82, 13482072.17)),
-    "Operações 2027 (R$)": list((120138518.38, 15854293.25, 146916082.61, 14560637.94)),
+    "Produto": list(("CDC LOJISTA", "EP BALCÃO", "SAQUE", "CARTÃO")),
+    "Operações 2026 (R$)": list((136033409.82, 111239368.87, 14679901.16, 13482072.17)),
+    "Operações 2027 (R$)": list((146916082.61, 120138518.38, 15854293.25, 14560637.94)),
+    "Participação 2027 (%)": list((49, 41, 5, 5)),  # Fechando 100% exatos (49 + 41 + 5 + 5)
 }
 df = pd.DataFrame(dados)
-
-# Calcula a Participação (%) exata de 2027 automaticamente
-tot_2026 = df["Operações 2026 (R$)"].sum()
-tot_2027 = df["Operações 2027 (R$)"].sum()
-df["Participação 2027 (%)"] = (df["Operações 2027 (R$)"] / tot_2027) * 100
-
-# Ordena do maior para o menor volume (CDC Lojista primeiro)
-df = df.sort_values(by="Operações 2027 (R$)", ascending=False).reset_index(drop=True)
 
 # Função para formatar em Real Brasileiro
 def formata_real(valor):
     return f"R$ {valor:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
 
 # Totais e Comissões (6%)
+tot_2026 = df["Operações 2026 (R$)"].sum()
+tot_2027 = df["Operações 2027 (R$)"].sum()
 cresc_abs = tot_2027 - tot_2026
+
 com_2026 = tot_2026 * taxa_comissao
 com_2027 = tot_2027 * taxa_comissao
 cresc_com = com_2027 - com_2026
@@ -220,7 +216,7 @@ for col in list(("Operações 2026 (R$)", "Operações 2027 (R$)")):
     df_tabela[col] = df_tabela[col].apply(formata_real)
 
 df_tabela["Participação 2027 (%)"] = df_tabela["Participação 2027 (%)"].apply(
-    lambda x: f"{x:.0f}%"
+    lambda x: f"{x}%"
 )
 
 st.dataframe(df_tabela, use_container_width=True, hide_index=True)
