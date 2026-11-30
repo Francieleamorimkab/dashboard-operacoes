@@ -215,3 +215,5 @@ for col in list(("Operações 2026 (R$)", "Operações 2027 (R$)")):
 df_tabela["Participação 2027 (%)"] = df_tabela["Participação 2027 (%)"].apply(
     lambda x: f"{x:.2f}%".replace(".", ",")
 )
+
+st.dataframe(df_tabela, use_container_width=True, hide_index=True)
