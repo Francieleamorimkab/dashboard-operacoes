@@ -29,6 +29,7 @@ st.markdown(
         border-radius: 6px;
         color: #ffffff;
         box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+        min-height: 118px;
     }
     .kpi-label {
         font-size: 12px;
@@ -38,15 +39,25 @@ st.markdown(
         margin-bottom: 6px;
     }
     .kpi-value {
-        font-size: 22px;
+        font-size: 21px;
         font-weight: 700;
+        margin-bottom: 8px;
+    }
+    .kpi-sub {
+        font-size: 13px;
+        background-color: rgba(255, 255, 255, 0.16);
+        padding: 5px 8px;
+        border-radius: 4px;
+        font-weight: 500;
     }
     </style>
 """,
     unsafe_allow_html=True,
 )
 
-# 3. Base de Dados
+# 3. Base de Dados e Cálculo Automático da Comissão (6%)
+taxa_comissao = 0.06
+
 dados = {
     "Produto": list(("CDC LOJISTA", "EP BALCÃO", "SAQUE CCK", "PARC. CARTÃO")),
     "Operações 2026 (R$)": list((137717376.01, 110173900.81, 13771737.60, 13771737.60)),
@@ -55,18 +66,32 @@ dados = {
 }
 df = pd.DataFrame(dados)
 
+# Função para formatar em Real Brasileiro
+def formata_real(valor):
+    return f"R$ {valor:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+
+# Totais calculados automaticamente
+tot_2026 = df["Operações 2026 (R$)"].sum()
+tot_2027 = df["Operações 2027 (R$)"].sum()
+cresc_abs = tot_2027 - tot_2026
+
+com_2026 = tot_2026 * taxa_comissao
+com_2027 = tot_2027 * taxa_comissao
+cresc_com = com_2027 - com_2026
+
 # 4. Faixa de Título
 st.markdown('<div class="banner-titulo">DASHBOARD | OPERAÇÕES</div>', unsafe_allow_html=True)
 
-# 5. Cartões de Indicadores
+# 5. Cartões de Indicadores com Comissão (6%) em destaque
 c1, c2, c3, c4 = st.columns(4)
 
 with c1:
     st.markdown(
-        """
+        f"""
         <div class="kpi-card" style="background-color: #1b365d;">
-            <div class="kpi-label">OPERAÇÕES 2026</div>
-            <div class="kpi-value">R$ 275.434.752,02</div>
+            <div class="kpi-label">OPERAÇÕES 2026 (PRODUÇÃO)</div>
+            <div class="kpi-value">{formata_real(tot_2026)}</div>
+            <div class="kpi-sub">Comissão (6%): <b>{formata_real(com_2026)}</b></div>
         </div>
     """,
         unsafe_allow_html=True,
@@ -74,10 +99,11 @@ with c1:
 
 with c2:
     st.markdown(
-        """
+        f"""
         <div class="kpi-card" style="background-color: #2c6e91;">
-            <div class="kpi-label">OPERAÇÕES 2027</div>
-            <div class="kpi-value">R$ 297.469.532,18</div>
+            <div class="kpi-label">OPERAÇÕES 2027 (PRODUÇÃO)</div>
+            <div class="kpi-value">{formata_real(tot_2027)}</div>
+            <div class="kpi-sub">Comissão (6%): <b>{formata_real(com_2027)}</b></div>
         </div>
     """,
         unsafe_allow_html=True,
@@ -85,10 +111,11 @@ with c2:
 
 with c3:
     st.markdown(
-        """
+        f"""
         <div class="kpi-card" style="background-color: #627d98;">
             <div class="kpi-label">CRESCIMENTO (R$)</div>
-            <div class="kpi-value">R$ 22.034.780,16</div>
+            <div class="kpi-value">{formata_real(cresc_abs)}</div>
+            <div class="kpi-sub">Var. Comissão: <b>+{formata_real(cresc_com)}</b></div>
         </div>
     """,
         unsafe_allow_html=True,
@@ -100,6 +127,7 @@ with c4:
         <div class="kpi-card" style="background-color: #9aa5b1;">
             <div class="kpi-label">CRESCIMENTO (%)</div>
             <div class="kpi-value">8,00%</div>
+            <div class="kpi-sub">Repasse Correspondente: <b>6,00%</b></div>
         </div>
     """,
         unsafe_allow_html=True,
@@ -163,16 +191,12 @@ with col_dir:
 
 st.divider()
 
-# 7. Tabela Detalhada (Formatada em Real Brasileiro)
+# 7. Tabela Detalhada (Sem colunas de comissão, formatada em Real)
 st.subheader("DETALHAMENTO POR PRODUTO")
 
 df_tabela = df.copy()
 for col in list(("Operações 2026 (R$)", "Operações 2027 (R$)")):
-    df_tabela[col] = df_tabela[col].apply(
-        lambda x: f"R$ {x:,.2f}".replace(",", "X")
-        .replace(".", ",")
-        .replace("X", ".")
-    )
+    df_tabela[col] = df_tabela[col].apply(formata_real)
 
 df_tabela["Participação 2027 (%)"] = df_tabela["Participação 2027 (%)"].apply(
     lambda x: f"{x}%"
